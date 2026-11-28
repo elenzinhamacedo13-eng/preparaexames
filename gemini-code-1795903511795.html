@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0e5a73" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PreparaExame" />
+  <title>PreparaExame — Seu exame, sem mistério.</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #f4f9fb;
+      --bg-card: #ffffff;
+      --primary: #0e5a73;       /* Azul-petróleo */
+      --primary-light: #e3f2f7; /* Azul-claro */
+      --accent: #2a9d8f;        /* Verde-água */
+      --accent-light: #e6f6f4;
+      --text-main: #183440;
+      --text-muted: #56727e;
+      --border: #dcebf0;
+      --shadow: 0 8px 24px rgba(14, 90, 115, 0.07);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 90px;
+    }
+
+    /* Header Desktop & Mobile */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 1.2rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
+    .brand-slogan { font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+
+    .desktop-nav { display: none; gap: 8px; }
+    .nav-btn-desk {
+      background: transparent;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .nav-btn-desk:hover { background: var(--primary-light); color: var(--primary); }
+    .nav-btn-desk.active { background: var(--primary); color: #ffffff; }
+
+    #installBtn {
+      display: none;
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(42, 157, 143, 0.25);
+    }
+
+    /* Container */
+    main { max-width: 1040px; margin: 0 auto; padding: 20px; }
+    .page { display: none; animation: fadeIn 0.25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, var(--primary-light) 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+    .hero h1 { font-size: 1.55rem; color: var(--primary); margin-bottom: 8px; line-height: 1.25; }
+    .hero p { color: var(--text-muted); font-size: 0.98rem; max-width: 620px; margin-bottom: 18px; }
+
+    /* Search */
+    .search-box {
+      position: relative;
+      max-width: 520px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 14px 18px 14px 44px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      outline: none;
+      transition: 0.2s;
+    }
+    .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42, 157, 143, 0.12); }
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    /* Section Headings */
+    .section-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 26px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Exam Cards Grid */
+    .exams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .exam-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .exam-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .exam-icon-wrap {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .exam-card h3 { font-size: 1.05rem; color: var(--primary); margin-bottom: 6px; }
+    .exam-card p { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px; }
+    .exam-link { font-size: 0.85rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 4px; }
+
+    /* Quick Action Cards */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .quick-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .quick-card:hover { border-color: var(--primary); }
+    .quick-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--accent-light);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Exam Detail View */
+    .back-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .detail-header {
+      background: linear-gradient(135deg, var(--primary), #157491);
+      color: white;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+    .detail-header h2 { font-size: 1.45rem; margin-bottom: 6px; }
+    .detail-header p { opacity: 0.9; font-size: 0.95rem; }
+
+    .info-block {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(14, 90, 115, 0.04);
+    }
+    .info-block h4 {
+      color: var(--primary);
+      font-size: 1rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .info-block p { color: var(--text-muted); font-size: 0.93rem; }
+
+    /* Chat AI */
+    .chat-container {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 68vh;
+      min-height: 460px;
+    }
+    .chat-top {
+      background: var(--primary-light);
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ai-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #fff3cd;
+      color: #856404;
+    }
+    .ai-status.real { background: var(--accent-light); color: var(--accent); }
+    .api-btn {
+      background: #ffffff;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .msg.bot {
+      background: var(--primary-light);
+      color: var(--text-main);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user {
+      background: var(--primary);
+      color: #ffffff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .suggestions {
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+      background: #fafdfe;
+    }
+    .chip {
+      white-space: nowrap;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--primary-light); }
+    .chat-input-bar {
+      display: flex;
+      padding: 12px;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .chat-input-bar input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    .send-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Checklist & Guide */
+    .checklist-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .progress-bar-bg {
+      height: 10px;
+      background: var(--primary-light);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 12px 0 18px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .check-item.done { background: var(--accent-light); border-color: #b7e4de; }
+    .check-item input { width: 20px; height: 20px; accent-color: var(--accent); margin-top: 2px; cursor: pointer; }
+    .check-item.done span { text-decoration: line-through; color: var(--text-muted); }
+
+    /* Compare Table */
+    .table-wrap { overflow-x: auto; background: #fff; border-radius: 18px; border: 1px solid var(--border); margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--primary-light); color: var(--primary); font-weight: 700; }
+
+    /* Disclaimer */
+    .disclaimer {
+      margin-top: 32px;
+      padding: 16px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Mobile Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 100;
+    }
+    .nav-btn-mob {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+    .nav-btn-mob.active { color: var(--primary); }
+    .nav-btn-mob.active svg { stroke: var(--accent); }
+
+    /* Modal API */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 90, 115, 0.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      max-width: 440px;
+      width: 100%;
+    }
+    .modal-box h3 { color: var(--primary); margin-bottom: 8px; }
+    .modal-box p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; }
+    .modal-box input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 30px; }
+      .bottom-nav { display: none; }
+      .desktop-nav { display: flex; }
+      .hero h1 { font-size: 1.95rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand" onclick="navigate('inicio')">
+      <div class="brand-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">PreparaExame</div>
+        <div class="brand-slogan">Seu exame, sem mistério.</div>
+      </div>
+    </div>
+
+    <nav class="desktop-nav">
+      <button class="nav-btn-desk active" data-tab="inicio" onclick="navigate('inicio')">Início</button>
+      <button class="nav-btn-desk" data-tab="exames" onclick="navigate('exames')">Exames</button>
+      <button class="nav-btn-desk" data-tab="duvidas" onclick="navigate('duvidas')">Dúvidas (IA)</button>
+      <button class="nav-btn-desk" data-tab="guia" onclick="navigate('guia')">Meu guia</button>
+    </nav>
+
+    <button id="installBtn">📲 Instalar App</button>
+  </div>
+</header>
+
+<main>
+  <!-- PÁGINA 1: INÍCIO -->
+  <section id="page-inicio" class="page active">
+    <div class="hero">
+      <span class="hero-badge">Orientação em Diagnóstico por Imagem</span>
+      <h1>Informação clara para você se preparar com mais tranquilidade.</h1>
+      <p>Entenda passo a passo como funciona o seu exame, tire dúvidas com nosso assistente educativo e organize seu preparo sem ansiedade.</p>
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="homeSearch" placeholder="Pesquisar exame (ex: Ressonância, Tomografia...)" oninput="filterHomeExams(this.value)" />
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>Escolha seu exame</span>
+    </div>
+    <div class="exams-grid" id="homeExamsGrid"></div>
+
+    <div class="quick-grid">
+      <div class="quick-card" onclick="navigate('duvidas')">
+        <div class="quick-badge">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div>
+          <h3 style="color: var(--primary); font-size: 1.05rem;">Tire suas dúvidas</h3>
+          <p style="font-size: 0.86rem; color: var(--text-muted);">Converse com nosso assistente de Inteligência Artificial sobre medos, contraste e preparo.</p>
+        </div>
+      </div>
+
+      <div class="quick-card" onclick="navigate('guia')">
+        <div class="quick-badge">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div>
+          <h3 style="color: var(--primary); font-size: 1.05rem;">Como se preparar</h3>
+          <p style="font-size: 0.86rem; color: var(--text-muted);">Acesse o checklist interativo e entenda o que acontece antes, durante e depois do exame.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÁGINA 2: EXAMES (LISTA E DETALHES) -->
+  <section id="page-exames" class="page">
+    <div id="examsListContainer">
+      <div class="section-title" style="margin-top: 0;">
+        <span>Todos os Exames Disponíveis</span>
+      </div>
+      <div class="search-box" style="margin-bottom: 18px;">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Filtrar exame pelo nome..." oninput="filterAllExams(this.value)" />
+      </div>
+      <div class="exams-grid" id="allExamsGrid"></div>
+    </div>
+
+    <div id="examDetailContainer" style="display: none;"></div>
+  </section>
+
+  <!-- PÁGINA 3: DÚVIDAS (ASSISTENTE IA) -->
+  <section id="page-duvidas" class="page">
+    <div class="section-title" style="margin-top: 0;">
+      <span>Tire suas dúvidas com o assistente</span>
+    </div>
+
+    <div class="chat-container">
+      <div class="chat-top">
+        <div>
+          <strong style="color: var(--primary); font-size: 0.95rem;">Assistente PreparaExame</strong>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Acolhimento e orientação educativa em radiologia</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span id="aiModeBadge" class="ai-status">Modo Demonstração</span>
+          <button class="api-btn" onclick="openApiModal()">🔑 Conectar IA Real</button>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">Olá! Eu sou o assistente educativo do <strong>PreparaExame</strong>. 😊<br><br>Estou aqui para ajudar você a entender como funcionam os exames de imagem e aliviar qualquer preocupação. Qual exame você vai fazer ou qual é a sua dúvida?</div>
+      </div>
+
+      <div class="suggestions">
+        <button class="chip" onclick="askSample('Ressonância magnética dói?')">Ressonância dói?</button>
+        <button class="chip" onclick="askSample('Tenho medo de entrar no aparelho, o que posso fazer?')">Medo / Claustrofobia</button>
+        <button class="chip" onclick="askSample('Posso fazer ressonância com piercing?')">Piercing na ressonância</button>
+        <button class="chip" onclick="askSample('Para que serve o contraste?')">Para que serve o contraste?</button>
+        <button class="chip" onclick="askSample('Tomografia utiliza radiação?')">Tomografia tem radiação?</button>
+        <button class="chip" onclick="askSample('Posso fazer exame estando grávida?')">Possibilidade de gravidez</button>
+      </div>
+
+      <div class="chat-input-bar">
+        <input type="text" id="chatInput" placeholder="Digite sua dúvida aqui..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="send-btn" onclick="sendMessage()">Enviar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÁGINA 4: MEU GUIA (CHECKLIST + ENTENDA SEU EXAME) -->
+  <section id="page-guia" class="page">
+    <div class="section-title" style="margin-top: 0;">
+      <span>Como se Preparar — Checklist Interativo</span>
+    </div>
+
+    <div class="checklist-card">
+      <p style="font-size: 0.9rem; color: var(--text-muted);">
+        <strong>Importante:</strong> Não existe um preparo único para todos os exames. As etapas abaixo são orientações gerais — confirme sempre as instruções específicas da clínica onde você fará o exame.
+      </p>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div id="checklistItems"></div>
+    </div>
+
+    <div class="section-title">
+      <span>Entenda seu Exame</span>
+    </div>
+
+    <div class="exams-grid" style="margin-bottom: 20px;">
+      <div class="info-block">
+        <h4>1. Antes do exame</h4>
+        <p>Você faz o cadastro na recepção, responde a um questionário de segurança (sobre alergias, gravidez ou implantes) e, se necessário, troca de roupa colocando um avental confortável sem metais.</p>
+      </div>
+      <div class="info-block">
+        <h4>2. Durante o exame</h4>
+        <p>O profissional de radiologia posiciona você na maca ou próximo ao aparelho, explica cada etapa e acompanha tudo por um visor e microfone. O exame em si não causa dor.</p>
+      </div>
+      <div class="info-block">
+        <h4>3. Depois do exame</h4>
+        <p>Na maioria dos casos, você volta às suas atividades normais imediatamente. Se recebeu contraste, a equipe orientará a beber bastante água ao longo do dia.</p>
+      </div>
+      <div class="info-block">
+        <h4>4. Como funciona o contraste?</h4>
+        <p>É uma substância segura usada apenas quando o médico precisa destacar vasos sanguíneos ou órgãos específicos nas imagens. Nem todo exame precisa de contraste.</p>
+      </div>
+    </div>
+
+    <div class="info-block">
+      <h4>Comparativo Rápido entre os Exames</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Exame</th>
+              <th>Tecnologia utilizada</th>
+              <th>Radiação ionizante?</th>
+              <th>Principal indicação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tomografia (TC)</strong></td>
+              <td>Raios-X em cortes detalhados</td>
+              <td>Sim (dose controlada)</td>
+              <td>Órgãos internos, traumas, pulmões e crânio</td>
+            </tr>
+            <tr>
+              <td><strong>Ressonância (RM)</strong></td>
+              <td>Campo magnético e ondas de rádio</td>
+              <td><strong>Não utiliza</strong></td>
+              <td>Cérebro, coluna, articulações e tecidos moles</td>
+            </tr>
+            <tr>
+              <td><strong>Raio-X</strong></td>
+              <td>Feixe rápido de raios-X</td>
+              <td>Sim (dose muito baixa)</td>
+              <td>Ossos, fraturas e avaliação inicial do tórax</td>
+            </tr>
+            <tr>
+              <td><strong>Ultrassonografia</strong></td>
+              <td>Ondas sonoras (ultrassom)</td>
+              <td><strong>Não utiliza</strong></td>
+              <td>Abdômen, gestação, tireoide e vasos sanguíneos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="info-block" style="margin-top: 12px;">
+      <h4>Mitos e Verdades</h4>
+      <p style="margin-bottom: 8px;">• <strong>“Vou ficar preso dentro da máquina de ressonância?”</strong> — Mito. O equipamento é aberto nas duas extremidades, iluminado, ventilado e você fica com uma campainha na mão para chamar a equipe a qualquer instante.</p>
+      <p>• <strong>“Ultrassom usa radiação?”</strong> — Mito. Funciona apenas com ondas de som inaudíveis, sendo totalmente seguro inclusive durante toda a gravidez.</p>
+    </div>
+  </section>
+
+  <!-- AVISO LEGAL OBRIGATÓRIO -->
+  <div class="disclaimer">
+    Este aplicativo tem finalidade educativa e fornece informações gerais sobre exames de diagnóstico por imagem. As orientações podem variar conforme o exame, o paciente e o serviço de saúde. Consulte sempre a equipe responsável pelo seu exame. O PreparaExame não substitui avaliação médica.
+  </div>
+</main>
+
+<!-- NAVEGAÇÃO INFERIOR MOBILE -->
+<nav class="bottom-nav">
+  <button class="nav-btn-mob active" data-tab="inicio" onclick="navigate('inicio')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <span>Início</span>
+  </button>
+  <button class="nav-btn-mob" data-tab="exames" onclick="navigate('exames')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 12h6M12 9v6"/></svg>
+    <span>Exames</span>
+  </button>
+  <button class="nav-btn-mob" data-tab="duvidas" onclick="navigate('duvidas')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Dúvidas</span>
+  </button>
+  <button class="nav-btn-mob" data-tab="guia" onclick="navigate('guia')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span>Meu guia</span>
+  </button>
+</nav>
+
+<!-- MODAL CHAVE API GEMINI -->
+<div class="modal-backdrop" id="apiModal">
+  <div class="modal-box">
+    <h3>Conectar Inteligência Artificial Real (Google Gemini)</h3>
+    <p>Para ativar respostas geradas em tempo real pelo modelo <strong>Gemini 2.5 Flash</strong>, cole abaixo sua chave gratuita do Google AI Studio. Ela ficará salva apenas no seu navegador.</p>
+    <input type="password" id="apiKeyInput" placeholder="Cole sua chave AIzaSy..." />
+    <div class="modal-actions">
+      <button class="back-btn" style="margin:0;" onclick="closeApiModal()">Cancelar</button>
+      <button class="send-btn" style="padding: 10px 16px;" onclick="saveApiKey()">Salvar e Ativar IA</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // DADOS DOS EXAMES
+  const EXAMS = [
+    {
+      id: 'tc',
+      name: 'Tomografia Computadorizada (TC)',
+      short: 'Imagens rápidas e detalhadas em fatias do corpo usando raios-X.',
+      icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M3 12h2M19 12h2"/></svg>`,
+      sections: [
+        { q: 'O que é a tomografia?', a: 'É um exame de imagem moderno que combina raios-X com tecnologia de computador para criar imagens muito detalhadas ("fatias") de órgãos, ossos e vasos sanguíneos.' },
+        { q: 'Como o exame funciona?', a: 'Você se deita em uma maca que desliza suavemente através de um anel largo e aberto. Enquanto a maca passa, o equipamento gira rapidamente captando imagens de vários ângulos.' },
+        { q: 'Para que serve?', a: 'Ajuda os médicos a investigar dores abdominais, avaliar pulmões, diagnosticar alterações neurológicas, identificar cálculos renais, fraturas complexas e acompanhar tratamentos.' },
+        { q: 'Como é realizado?', a: 'Você deita de barriga para cima (ou na posição orientada pela equipe), permanece imóvel por alguns segundos e pode ouvir um pedido pelo alto-falante para prender a respiração brevemente.' },
+        { q: 'O paciente sente dor?', a: 'Não. O exame é totalmente indolor. Se houver necessidade de contraste na veia, você sentirá apenas a picadinha rápida da punção no braço.' },
+        { q: 'Quanto tempo dura aproximadamente?', a: 'É muito rápido: a aquisição das imagens costuma levar entre 5 e 15 minutos.' },
+        { q: 'O que é contraste e quando é utilizado?', a: 'É um líquido à base de iodo aplicado na veia (ou ingerido, em alguns exames abdominais) para realçar vasos sanguíneos e estruturas internas. Só é usado quando há indicação médica.' },
+        { q: 'Orientações gerais e cuidados antes do exame', a: 'Exames com contraste costumam pedir jejum de algumas horas e avaliação da função renal. Avise sempre a equipe se tiver alergias, asma, diabetes ou possibilidade de gravidez.' }
+      ]
+    },
+    {
+      id: 'rm',
+      name: 'Ressonância Magnética (RM)',
+      short: 'Imagens de alta definição sem radiação, utilizando campo magnético.',
+      icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="8"/><circle cx="12" cy="12" r="4"/></svg>`,
+      sections: [
+        { q: 'O que é e como funciona o equipamento?', a: 'É um exame de altíssima precisão que utiliza um grande ímã (campo magnético) e ondas de rádio para formar imagens detalhadas do corpo, sem utilizar radiação ionizante.' },
+        { q: 'Para que serve?', a: 'Muito utilizado para avaliar cérebro, coluna vertebral, articulações (joelho, ombro), músculos, ligamentos e órgãos abdominais ou pélvicos.' },
+        { q: 'Como o exame é realizado e dói?', a: 'Você deita confortavelmente na maca que entra em um túnel iluminado e ventilado. O exame não dói nada, mas exige que você fique bem parado para a imagem não tremer.' },
+        { q: 'Por que o aparelho faz barulho?', a: 'Durante o exame, você ouvirá batidas e zumbidos rítmicos. Esse som é completamente normal e acontece pela vibração das bobinas magnéticas internas. Você receberá protetores auriculares ou fones de ouvido.' },
+        { q: 'Quanto tempo fica dentro do equipamento?', a: 'Em média, de 15 a 40 minutos, dependendo da região do corpo avaliada.' },
+        { q: 'O que é o contraste na ressonância?', a: 'É um contraste específico chamado gadolínio (diferente do iodo da tomografia), aplicado na veia quando necessário para destacar tecidos ou vasos.' },
+        { q: 'Cuidados com objetos metálicos, marcapassos e implantes', a: 'Por causa do forte campo magnético, é obrigatório retirar joias, relógios, piercings, moedas, grampos e celulares antes de entrar. Informe rigorosamente se possui marcapasso, clipes de aneurisma, implante coclear ou próteses.' },
+        { q: 'Como lidar com medo ou claustrofobia?', a: 'Avise a equipe antes de começar! O túnel é aberto nas duas pontas, você fica com uma campainha de emergência na mão e pode conversar com o tecnólogo pelo microfone a qualquer momento. Fechar os olhos e respirar fundo ajuda muito.' }
+      ]
+    },
+    {
+      id: 'rx',
+      name: 'Raio-X (Radiografia)',
+      short: 'Exame rápido e simples para avaliar ossos, tórax e articulações.',
+      icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 7h6M12 7v10M9 12h6M9 17h6"/></svg>`,
+      sections: [
+        { q: 'O que é e como funciona o raio-X?', a: 'É o exame de imagem mais tradicional e rápido. Uma pequena quantidade controlada de radiação atravessa o corpo e registra a imagem de estruturas internas como ossos e pulmões.' },
+        { q: 'Para que serve?', a: 'Ideal para identificar fraturas, luxações, alterações na coluna, infecções pulmonares (como pneumonia) e avaliações odontológicas ou ortopédicas.' },
+        { q: 'Como é realizado e dói?', a: 'Você fica em pé, sentado ou deitado conforme a região examinada. O disparo leva menos de um segundo e não causa nenhuma dor.' },
+        { q: 'Precisa de preparo?', a: 'Na grande maioria das vezes, não exige jejum nem preparo prévio — apenas retirar objetos metálicos (colares, botões, sutiã com aro) da região que será fotografada.' },
+        { q: 'Por que é necessário ficar parado?', a: 'Assim como em uma fotografia comum, qualquer movimento durante o disparo pode deixar a imagem borrada e exigir a repetição do exame.' },
+        { q: 'Cuidados relacionados à possibilidade de gravidez', a: 'Se você está grávida ou suspeita que possa estar, avise o profissional antes do exame para que sejam adotadas medidas de proteção ou avaliada outra alternativa segura com seu médico.' }
+      ]
+    },
+    {
+      id: 'usg',
+      name: 'Ultrassonografia',
+      short: 'Avaliação em tempo real por ondas sonoras, segura e sem radiação.',
+      icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18c4-6 12-6 16 0"/><path d="M7 14c3-4 7-4 10 0"/><circle cx="12" cy="8" r="2"/></svg>`,
+      sections: [
+        { q: 'O que é e como funciona a ultrassonografia?', a: 'É um exame que usa ondas sonoras de alta frequência (inaudíveis ao ouvido humano) para gerar imagens em tempo real dos órgãos internos. Não usa radiação.' },
+        { q: 'Para que serve?', a: 'Avalia fígado, vesícula, rins, tireoide, mamas, articulações, circulação sanguínea (Doppler) e acompanha o desenvolvimento do bebê na gestação.' },
+        { q: 'Como é realizada e o que é o gel utilizado?', a: 'O médico desliza um pequeno aparelho (transdutor) sobre a pele usando um gel transparente à base de água. Esse gel elimina o ar entre a pele e o aparelho para que as ondas sonoras formem imagens nítidas.' },
+        { q: 'O exame dói?', a: 'Não dói. Você sentirá apenas o gel levemente frio no início e uma leve pressão do aparelho sobre a pele.' },
+        { q: 'Por que alguns exames exigem jejum ou bexiga cheia?', a: 'No ultrassom de abdômen total, o jejum reduz gases intestinais e mantém a vesícula cheia para melhor visualização. Já nos exames pélvicos ou de vias urinárias, a bexiga cheia funciona como uma "janela" que facilita ver os órgãos atrás dela.' }
+      ]
+    }
+  ];
+
+  // CHECKLIST
+  const CHECKLIST_DATA = [
+    'Conferir as orientações específicas fornecidas pela clínica.',
+    'Verificar se existe necessidade de jejum para o seu exame.',
+    'Verificar se há necessidade de exames laboratoriais prévios (ex: creatinina).',
+    'Separar pedido médico original e documento pessoal com foto.',
+    'Levar exames anteriores da mesma região, se solicitado.',
+    'Informar alergias e reações anteriores a contrastes ou medicamentos.',
+    'Informar todos os medicamentos de uso contínuo.',
+    'Informar se existe qualquer possibilidade de gravidez.',
+    'Informar se possui próteses, implantes, marcapasso ou dispositivos metálicos.',
+    'Chegar com antecedência (geralmente 20 a 30 minutos antes).'
+  ];
+
+  let checkedState = JSON.parse(localStorage.getItem('preparaexame_checks') || '{}');
+  let geminiKey = localStorage.getItem('preparaexame_gemini_key') || '';
+
+  // RENDER EXAMES
+  function renderExamCards(containerId, list) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = list.map(ex => `
+      <div class="exam-card" onclick="openExamDetail('${ex.id}')">
+        <div>
+          <div class="exam-icon-wrap">${ex.icon}</div>
+          <h3>${ex.name}</h3>
+          <p>${ex.short}</p>
+        </div>
+        <div class="exam-link">Ver orientações →</div>
+      </div>
+    `).join('');
+  }
+
+  function filterHomeExams(q) {
+    const term = q.toLowerCase().trim();
+    const filtered = EXAMS.filter(e => e.name.toLowerCase().includes(term) || e.short.toLowerCase().includes(term));
+    renderExamCards('homeExamsGrid', filtered);
+  }
+
+  function filterAllExams(q) {
+    const term = q.toLowerCase().trim();
+    const filtered = EXAMS.filter(e => e.name.toLowerCase().includes(term) || e.short.toLowerCase().includes(term));
+    renderExamCards('allExamsGrid', filtered);
+  }
+
+  function openExamDetail(id) {
+    const ex = EXAMS.find(e => e.id === id);
+    if (!ex) return;
+    navigate('exames');
+    document.getElementById('examsListContainer').style.display = 'none';
+    const detailEl = document.getElementById('examDetailContainer');
+    detailEl.style.display = 'block';
+    detailEl.innerHTML = `
+      <button class="back-btn" onclick="closeExamDetail()">← Voltar para exames</button>
+      <div class="detail-header">
+        <h2>${ex.name}</h2>
+        <p>${ex.short}</p>
+      </div>
+      ${ex.sections.map(s => `
+        <div class="info-block">
+          <h4>${s.q}</h4>
+          <p>${s.a}</p>
+        </div>
+      `).join('')}
+      <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="send-btn" style="padding: 12px 18px;" onclick="navigate('duvidas')">Tirar dúvida sobre este exame</button>
+        <button class="back-btn" style="margin:0;" onclick="navigate('guia')">Abrir checklist de preparo</button>
+      </div>
+    `;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeExamDetail() {
+    document.getElementById('examDetailContainer').style.display = 'none';
+    document.getElementById('examsListContainer').style.display = 'block';
+  }
+
+  // NAVEGAÇÃO
+  function navigate(tab) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + tab).classList.add('active');
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+
+    if (tab === 'exames' && document.getElementById('examDetailContainer').style.display === 'none') {
+      closeExamDetail();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // CHECKLIST
+  function renderChecklist() {
+    const container = document.getElementById('checklistItems');
+    container.innerHTML = CHECKLIST_DATA.map((item, idx) => {
+      const isDone = !!checkedState[idx];
+      return `
+        <label class="check-item ${isDone ? 'done' : ''}">
+          <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheck(${idx})" />
+          <span>${item}</span>
+        </label>
+      `;
+    }).join('');
+    const doneCount = Object.values(checkedState).filter(Boolean).length;
+    const pct = Math.round((doneCount / CHECKLIST_DATA.length) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  function toggleCheck(idx) {
+    checkedState[idx] = !checkedState[idx];
+    localStorage.setItem('preparaexame_checks', JSON.stringify(checkedState));
+    renderChecklist();
+  }
+
+  // CHAT & IA GEMINI
+  function updateAiBadge() {
+    const badge = document.getElementById('aiModeBadge');
+    if (geminiKey) {
+      badge.textContent = 'IA Real Conectada (Gemini)';
+      badge.classList.add('real');
+    } else {
+      badge.textContent = 'Modo Demonstração';
+      badge.classList.remove('real');
+    }
+  }
+
+  function openApiModal() {
+    document.getElementById('apiKeyInput').value = geminiKey;
+    document.getElementById('apiModal').classList.add('open');
+  }
+  function closeApiModal() {
+    document.getElementById('apiModal').classList.remove('open');
+  }
+  function saveApiKey() {
+    geminiKey = document.getElementById('apiKeyInput').value.trim();
+    localStorage.setItem('preparaexame_gemini_key', geminiKey);
+    updateAiBadge();
+    closeApiModal();
+  }
+
+  function askSample(text) {
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+  }
+
+  function appendMsg(text, sender) {
+    const box = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg ' + sender;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function demoResponder(q) {
+    const t = q.toLowerCase();
+    if (t.includes('dói') || t.includes('dor')) {
+      return 'Fique tranquilo(a): os exames de diagnóstico por imagem (Ressonância, Tomografia, Raio-X e Ultrassom) não causam dor. O único desconforto eventual é uma picadinha rápida se o seu exame precisar de contraste na veia.\n\nLembre-se de confirmar os detalhes do seu pedido com a clínica onde fará o exame.';
+    }
+    if (t.includes('medo') || t.includes('claustrofobia') || t.includes('fechado')) {
+      return 'É muito comum sentir apreensão antes de entrar no aparelho, especialmente na Ressonância Magnética. O equipamento é iluminado, ventilado e aberto nas duas pontas. Você fica com uma campainha na mão e pode falar com a equipe pelo microfone a qualquer instante. Avise o profissional ao chegar para que ele acolha você com calma.';
+    }
+    if (t.includes('piercing') || t.includes('metal') || t.includes('brinco')) {
+      return 'Na Ressonância Magnética, é obrigatório retirar piercings, brincos, relógios e qualquer objeto metálico antes de entrar na sala, por conta do campo magnético. Em outros exames, como Raio-X e Tomografia, metais na região avaliada também precisam ser removidos para não atrapalhar a imagem. Confirme com a clínica antes do exame.';
+    }
+    if (t.includes('contraste')) {
+      return 'O contraste é uma substância segura utilizada apenas quando o médico precisa visualizar vasos sanguíneos ou órgãos com maior nitidez. Nem todo exame precisa de contraste, e a indicação depende do protocolo da clínica e do pedido médico. Sempre informe se você tem alergias ou problemas renais.';
+    }
+    if (t.includes('radiação') || t.includes('radiacao')) {
+      return 'A Tomografia e o Raio-X utilizam doses baixas e controladas de radiação ionizante para formar as imagens. Já a Ressonância Magnética e a Ultrassonografia NÃO utilizam radiação. Em qualquer caso, informe sempre a equipe se houver possibilidade de gravidez.';
+    }
+    if (t.includes('grávida') || t.includes('gravida') || t.includes('gestante')) {
+      return 'Se há qualquer possibilidade de gravidez, é fundamental avisar o médico solicitante e a equipe da clínica antes do exame. Exames como a ultrassonografia não usam radiação, enquanto exames com raios-X ou contraste exigem avaliação médica cuidadosa.';
+    }
+    if (t.includes('medicamento') || t.includes('remédio') || t.includes('remedio')) {
+      return 'Nunca suspenda ou altere seus medicamentos de uso contínuo por conta própria. Em muitos exames, eles podem ser tomados normalmente com um pequeno gole de água, mas alguns protocolos exigem orientação específica. Confirme diretamente com a clínica ou com seu médico.';
+    }
+    return 'Essa é uma ótima pergunta! Como as orientações podem variar conforme o tipo exato do exame, a região do corpo avaliada e o protocolo de cada serviço de saúde, recomendo confirmar esse detalhe diretamente com a clínica onde você fará o exame.\n\n(Nota: Estou operando no Modo Demonstração educativa. Para ativar respostas completas geradas por IA, clique em "Conectar IA Real" no topo deste chat.)';
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    appendMsg(text, 'user');
+    input.value = '';
+    const loadingMsg = appendMsg('Pensando com cuidado na sua dúvida...', 'bot');
+
+    if (!geminiKey) {
+      setTimeout(() => {
+        loadingMsg.textContent = demoResponder(text);
+      }, 450);
+      return;
+    }
+
+    const systemPrompt = `Você é o assistente educativo do aplicativo PreparaExame ("Seu exame, sem mistério.").
+Sua missão é acolher pacientes antes de exames de diagnóstico por imagem (Tomografia, Ressonância Magnética, Raio-X e Ultrassonografia), reduzindo medo e ansiedade.
+Regras obrigatórias:
+- Responda em português do Brasil, de forma clara, simples, empática e acolhedora, sem excesso de termos técnicos.
+- Explique termos médicos se precisar usá-los.
+- NUNCA invente protocolos rígidos de preparo; deixe claro quando algo depende do tipo de exame, da região avaliada ou do protocolo da clínica.
+- Recomende sempre confirmar o preparo com a clínica ou hospital.
+- NUNCA diagnostique doenças, nunca interprete laudos/exames e nunca mande o paciente suspender ou alterar medicamentos por conta própria.
+- Deixe claro que não substitui consulta médica.`;
+
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text }] }]
+        })
+      });
+      const data = await response.json();
+      if (data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
+        loadingMsg.textContent = data.candidates[0].content.parts[0].text;
+      } else {
+        loadingMsg.textContent = 'Não foi possível obter resposta da API do Gemini. Verifique se a chave informada está correta ou utilize o Modo Demonstração.';
+      }
+    } catch (err) {
+      loadingMsg.textContent = 'Erro de conexão com o serviço de IA. Verifique sua internet ou a chave configurada.';
+    }
+  }
+
+  // PWA INSTALL & SERVICE WORKER
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBtn').style.display = 'inline-block';
+  });
+
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBtn').style.display = 'none';
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // INIT
+  renderExamCards('homeExamsGrid', EXAMS);
+  renderExamCards('allExamsGrid', EXAMS);
+  renderChecklist();
+  updateAiBadge();
+</script>
+</body>
+</html>

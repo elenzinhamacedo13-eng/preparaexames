@@ -1,0 +1,18 @@
+{
+  "name": "PreparaExame — Seu exame, sem mistério",
+  "short_name": "PreparaExame",
+  "description": "Aplicativo educativo de orientação para pacientes sobre exames de diagnóstico por imagem.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f9fb",
+  "theme_color": "#0e5a73",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
